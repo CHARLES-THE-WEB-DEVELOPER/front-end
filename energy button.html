@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Floating Energy button ⚡</title>
+    <style>
+        * {
+            margin: o;
+            padding: 0;
+            box-sizing: border-box;
+
+
+        }
+
+        body{
+            height: 100vh;
+            display:flex ;
+            justify-content: center;
+            align-items: center;
+            background: #0b0f1a;
+            font-family: "popping", sans-serif;
+        }
+
+        .btn{
+            position: relative;
+            padding: 14px 40px;
+            background: linear-gradient(90deg, #00e4f5 );
+            color: #fff;
+            font-size: 18px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            overflow: hidden;
+            letter-spacing: 1px;
+            font-weight: 500;
+            box-shadow: 0 0 20px rgba(0, 191, 255);
+            transition: all 0.3s ease;
+        }
+
+        .btn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg
+            trasparent, rgb(255, 255, 255));
+            transform: translateX(-100%);
+            transition: 0.7s;
+        }
+
+        .btn.btn::hover::before{
+            transform: translateX(100%)
+
+        }
+        .btn:hover{
+            transform: translateY(-4px);
+            box-shadow: 0 0 30px rgb(0, 221, 255);
+        }
+
+
+
+
+    </style>
+</head>
+<body>
+    <button class="btn">Energy Button⚡</button>
+</body>
+</html>

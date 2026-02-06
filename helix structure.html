@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNA Double Helix</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        canvas {
+            background: transparent;
+        }
+
+        .info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            font-size: 14px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="info">3D DNA Double Helix</div>
+    <canvas id="dnaCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('dnaCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const radius = 80;
+        const height = 400;
+        const segments = 40;
+        const rotationSpeed = 0.01;
+
+        let angle = 0;
+
+        class DNAPoint {
+            constructor(index, isLeft) {
+                this.index = index;
+                this.isLeft = isLeft;
+            }
+
+            getPosition(currentAngle) {
+                const y = (this.index / segments) * height - height / 2;
+                const helixAngle = currentAngle + (this.index / segments) * Math.PI * 4;
+                const offsetAngle = this.isLeft ? helixAngle : helixAngle + Math.PI;
+                
+                const x = Math.cos(offsetAngle) * radius;
+                const z = Math.sin(offsetAngle) * radius;
+                
+                return { x, y, z };
+            }
+
+            draw(currentAngle) {
+                const pos = this.getPosition(currentAngle);
+                
+                // 3D perspective
+                const scale = 1 + (pos.z / 300);
+                const screenX = centerX + pos.x * scale;
+                const screenY = centerY + pos.y;
+                const size = 5 * scale;
+                
+                // Color based on depth (z-position)
+                const brightness = Math.floor(150 + (pos.z / radius) * 105);
+                const color = this.isLeft 
+                    ? `rgb(${brightness}, 100, 255)` 
+                    : `rgb(255, ${brightness - 50}, ${brightness - 50})`;
+                
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, size, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = color;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                return { screenX, screenY, z: pos.z, scale };
+            }
+        }
+
+        // Create DNA points
+        const leftStrand = [];
+        const rightStrand = [];
+
+        for (let i = 0; i < segments; i++) {
+            leftStrand.push(new DNAPoint(i, true));
+            rightStrand.push(new DNAPoint(i, false));
+        }
+
+        function drawConnection(point1, point2, currentAngle) {
+            const pos1 = point1.getPosition(currentAngle);
+            const pos2 = point2.getPosition(currentAngle);
+            
+            const scale1 = 1 + (pos1.z / 300);
+            const scale2 = 1 + (pos2.z / 300);
+            
+            const x1 = centerX + pos1.x * scale1;
+            const y1 = centerY + pos1.y;
+            const x2 = centerX + pos2.x * scale2;
+            const y2 = centerY + pos2.y;
+            
+            // Average z for opacity
+            const avgZ = (pos1.z + pos2.z) / 2;
+            const opacity = 0.3 + (avgZ / radius) * 0.4;
+            
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = `rgba(150, 150, 255, ${opacity})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(26, 26, 46, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            angle += rotationSpeed;
+            
+            // Sort points by z-depth for proper rendering
+            const allPoints = [];
+            
+            for (let i = 0; i < segments; i++) {
+                const leftPos = leftStrand[i].getPosition(angle);
+                const rightPos = rightStrand[i].getPosition(angle);
+                
+                allPoints.push({
+                    point: leftStrand[i],
+                    z: leftPos.z,
+                    index: i,
+                    isLeft: true
+                });
+                
+                allPoints.push({
+                    point: rightStrand[i],
+                    z: rightPos.z,
+                    index: i,
+                    isLeft: false
+                });
+            }
+            
+            // Sort by z (back to front)
+            allPoints.sort((a, b) => a.z - b.z);
+            
+            // Draw connections first (between strands)
+            for (let i = 0; i < segments; i++) {
+                drawConnection(leftStrand[i], rightStrand[i], angle);
+            }
+            
+            // Draw backbone connections
+            for (let i = 0; i < segments - 1; i++) {
+                drawConnection(leftStrand[i], leftStrand[i + 1], angle);
+                drawConnection(rightStrand[i], rightStrand[i + 1], angle);
+            }
+            
+            // Draw points
+            allPoints.forEach(item => {
+                item.point.draw(angle);
+            });
+            
+            requestAnimationFrame(animate);
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        animate();
+    </script>
+</body>
+</html>
